@@ -3,6 +3,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const session = require('express-session');
 const bcrypt = require("bcrypt");
+const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
@@ -12,11 +13,11 @@ const db = require('./database.js')
 
 app.set('view engine', 'ejs');
 
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(express.urlencoded({ extended: false }));
 
-app.use(
+const createSession =
     session({
         secret: 'change-me',
         resave: false,
@@ -28,7 +29,10 @@ app.use(
             maxAge: 999999999999999
         }
     })
-);
+
+app.use(createSession);
+
+io.engine.use(createSession);
 
 function renderError(res, status, message, backLink = '/', backText = 'Back to home') {
     res.status(status).render('error', { status, message, backLink, backText });
@@ -134,10 +138,10 @@ app.post('/logout', isAuthenticated, (req, res, next) => {
 });
 
 
-app.get('/chat', isAuthenticated,(req, res, next) => {
+app.get('/chat', isAuthenticated, (req, res, next) => {
     try {
         const user = db.prepare('SELECT id, username, created_at FROM users WHERE id = ?')
-            .get(req.session.id);
+            .get(req.session.userId);
         if (!user) return renderError(res, 404, 'User not found.');
 
         res.render('chat', { profileUser: user  });
