@@ -339,3 +339,9 @@ footer {
         padding: 22px;
     }
 }
+
+sub {
+    vertical-align: sub;
+    float: right;
+    font-size: smaller;
+}

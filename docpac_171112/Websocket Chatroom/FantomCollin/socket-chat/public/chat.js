@@ -24,8 +24,10 @@ function showError(message) {
 socket.on('connect', () => {
   statusEl.textContent = 'Connected';
   currentRoom = null;
+
   currentRoomEl.textContent = 'none';
   usersEl.replaceChildren();
+
   updateSendState();
 });
 
@@ -42,9 +44,12 @@ joinBtn.addEventListener('click', () => {
   socket.emit('joinRoom', roomSelect.value, (res) => {
     if (!res.ok) return showError(res.error);
     showError('');
+
     if (res.room !== currentRoom) messagesEl.replaceChildren();
     currentRoom = res.room;
+
     currentRoomEl.textContent = currentRoom;
+
     updateSendState();
   });
 });
@@ -65,11 +70,26 @@ socket.on('newMessage', (msg) => {
   if (msg.room !== currentRoom) return;
   const li = document.createElement('li');
   const name = document.createElement('strong');
+
   name.textContent = msg.username + ': ';
+
   const text = document.createElement('span');
   text.textContent = msg.text;
-  li.append(name, text);
+
+  const date = msg.timestamp ? new Date(msg.timestamp) : new Date();
+  const dateStr = date.toLocaleString();
+ const dateStrEl = document.createElement('sub');
+  dateStrEl.textContent = ` (${dateStr})`;
+  li.dataset.timestamp = date.getTime();
+  li.append( name, text, dateStrEl);
+
   messagesEl.append(li);
+
+  const sortedMessages = Array.from(messagesEl.children).sort((a, b) => {
+    return Number(a.dataset.timestamp) - Number(b.dataset.timestamp);
+  }).reverse();
+
+  messagesEl.replaceChildren(...sortedMessages);
 });
 
 socket.on('roomUserList', (usernames) => {
@@ -78,5 +98,5 @@ socket.on('roomUserList', (usernames) => {
     const li = document.createElement('li');
     li.textContent = name;
     usersEl.append(li);
-  }
+  };
 });
