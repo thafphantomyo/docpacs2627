@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 
-const dbPath = path.join(__dirname, '.', 'data', 'forum.db')
+const dbPath = path.join(__dirname, '.', 'data', 'chat.db')
 
 const db = new Database(dbPath);
 

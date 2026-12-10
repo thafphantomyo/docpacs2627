@@ -1,35 +1,29 @@
 <%- include('partials/header') %>
-    <h1>
-        <%= profileUser.username %>
-    </h1>
+<h1>Chat</h1>
+<p>Logged in as <strong><%= profileUser.username %></strong></p>
+ <p id="status">Connecting...</p><br/>
+<select id="roomSelect">
+  <option value="General">General</option>
+  <option value="Games">Games</option>
+  <option value="Help">Help</option>
+</select><br/>
+<button id="joinBtn">Join Room</button><br/>
+<p>Current room: <span id="currentRoom">none</span></p><br/>
+<ul id="users">
 
-    <select name="roomSelector" id="roomSelector">
-        <option value="General">General</option>
-        <option value="Games">Games</option>
-        <option value="Help">Help</option>
-    </select><br />
-    <button id="joinRoomButton">Join Room</button>
-    <button id="switchRoomButton">Switch Room</button><br />
-    <div id="currentRoomContainer" name="currentRoomContainer">
+</ul>
+<ul id="messages">
 
-    </div>
-    <div id="messagesListContainer" name="messagesListContainer">
-
-    </div>
-    
-    <div id="messageInputContainer" name="messageInputContainer">
-        <form method="POST" action=""></form>
-        <input type="text" id="messageInput" name="messageInput" placeholder="Type your message here..." />
-        <button id="sendMessageButton">Send</button>
-        </form>
-    </div>
-   
-
-    <div id="usersListContainer" name="usersListContainer">
-
-    </div>
-    <div id="connectionStatus" name="connectionStatus">
-        
-    </div>
+</ul> <br/>
+<form id="msgForm"><input id="msgInput" autocomplete="off">
+    <button>Send</button>
+</form> <br/>
+<form method="POST" action="/logout">
+    <button id="logoutBtn">Log out</button><br/>
+</form>
+<hr width="100%"/>
+<p id="error" style="color:red"></p>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/chat.js"></script>
 
         <%- include('partials/footer') %>

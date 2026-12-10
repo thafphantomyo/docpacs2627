@@ -52,7 +52,7 @@ app.use((req, res, next) => {
 
 app.get('/', (req, res, next) => {
     try {
-        res.render('index', { });
+        res.render('index', {});
     } catch (err) {
         next(err);
     }
@@ -79,7 +79,7 @@ app.post('/register', async (req, res, next) => {
 
         const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
         if (existing) return renderError(res, 409, 'That username is already taken.', '/register', 'Back to register');
-        
+
 
         const passwordHash = await bcrypt.hash(password, 12);
         db.prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
@@ -88,7 +88,8 @@ app.post('/register', async (req, res, next) => {
         res.redirect('/login');
     } catch (err) {
         next(err);
-    }})
+    }
+})
 
 app.get('/login', (req, res) => {
     res.render('login', { errMessage: null });
@@ -144,10 +145,10 @@ app.get('/chat', isAuthenticated, (req, res, next) => {
             .get(req.session.userId);
         if (!user) return renderError(res, 404, 'User not found.');
 
-        res.render('chat', { profileUser: user  });
+        res.render('chat', { profileUser: user });
     } catch (err) {
         next(err);
-    }
+    };
 });
 
 app.use((req, res) => {
@@ -160,16 +161,102 @@ app.use((err, req, res, next) => {
     renderError(res, 500, 'Something went wrong. Please try again.');
 });
 
-io.on('connection', (socket) => {
-    console.log('A user connected');
+io.use((socket, next) => {
+    const session = socket.request.session;
+    if (!session || !session.userId) {
+        return next(new Error('unauthorized'));
+    }
+    socket.userId = session.userId;
+    socket.username = session.username;
+    next();
+});
 
-    socket.on('chat message', (msg) => {
-        console.log('message recieved:', msg);
-        io.emit('chat message', msg);
+const rooms = ['General', 'Games', 'Help'];
+
+const roomUsers = new Map(rooms.map(room => [room, new Map()]));
+
+function updateRoomUsers(room) {
+    const usernames = [...roomUsers.get(room).values()]
+    io.to(room).emit('roomUserList', usernames);
+}
+
+function leaveRoom(socket) {
+    const previousRoom = socket.currentRoom;
+    if (previousRoom) {
+        socket.leave(previousRoom);
+        roomUsers.get(previousRoom).delete(socket.id);
+        socket.currentRoom = null;
+        updateRoomUsers(previousRoom);
+    }
+}
+
+io.on('connection', (socket) => {
+    console.log(`Connected: ${socket.username} (${socket.id})`);
+    socket.currentRoom = null;
+
+    socket.on('joinRoom', (room, ack) => {
+        if (typeof ack !== 'function') {
+            ack = () => { };
+        };
+        if (!rooms.includes(room)) {
+            return ack({ ok: false, error: 'Invalid Room' });
+        };
+        if (room === socket.currentRoom) {
+            return ack({ ok: true, room });
+        };
+        leaveRoom(socket);
+        socket.join(room);
+        socket.currentRoom = room;
+        roomUsers.get(room).set(socket.id, socket.username);
+        updateRoomUsers(room);
+        ack({ ok: true, room });
+    });
+
+    socket.on('chatMessage', (msg, ack) => {
+        if (typeof ack !== 'function') {
+            ack = () => { };
+        };
+
+        if (!socket.currentRoom) {
+            return ack({
+                ok: false,
+                error: 'Please join a room before attempting to chat'
+            });
+        };
+
+        if (typeof msg !== 'string' || !msg.trim()) {
+            return ack({
+                ok: false,
+                error: 'Invalid Message!'
+            });
+        };
+
+        const trimmedMsg = msg.trim();
+
+        if (trimmedMsg.length > 500) {
+            return ack({
+                ok: false,
+                error: 'Message cannot exceed 500 characters!'
+            });
+        };
+
+        io.to(socket.currentRoom).emit('newMessage', {
+            username: socket.username,
+            text: trimmedMsg,
+            room: socket.currentRoom
+        });
+
+        ack({ ok: true });
+
+    });
+
+    socket.on('connect_error', (err) => {
+        statusEl.textContent = 'Could not connect: ' + err.message;
     });
 
     socket.on('disconnect', () => {
-        console.log('A user disconnected');
+        leaveRoom(socket);
+        console.log(`Disconnected: ${socket.username} (${socket.id})`);
     });
 
 });
