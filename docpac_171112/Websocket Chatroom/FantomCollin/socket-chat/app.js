@@ -1,3 +1,4 @@
+// Imports
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -5,18 +6,23 @@ const session = require('express-session');
 const bcrypt = require("bcrypt");
 const path = require('path');
 
+// Server Setup
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server)
 
+//Database Setup
 const db = require('./database.js')
 
 app.set('view engine', 'ejs');
 
+// File serving middleware
 app.use(express.static(path.join(__dirname, 'public')));
 
+//Parsing middleware
 app.use(express.urlencoded({ extended: false }));
 
+// Created Session/Cookie middleware for Socket and Routes
 const createSession =
     session({
         secret: 'change-me',
@@ -34,23 +40,28 @@ app.use(createSession);
 
 io.engine.use(createSession);
 
+// Error Render Middleware Setup
 function renderError(res, status, message, backLink = '/', backText = 'Back to home') {
     res.status(status).render('error', { status, message, backLink, backText });
 }
 
+//Authentication Middleware
 function isAuthenticated(req, res, next) {
     if (req.session.userId) return next();
     res.redirect('/login');
 };
 
+// Middleware to check if user is logged in
 app.use((req, res, next) => {
     res.locals.currentUser = req.session.userId
         ? { id: req.session.userId, username: req.session.username }
         : null;
     next();
-})
+});
 
+// Home Page route 
 app.get('/', (req, res, next) => {
+    // Tries to render the index page, if an error occurs it will be passed to the error handler
     try {
         res.render('index', {});
     } catch (err) {
@@ -58,16 +69,24 @@ app.get('/', (req, res, next) => {
     }
 });
 
-app.get('/register', (req, res) => {
+// Register Page route
+app.get('/register', (req, res, next) => {
+    try {
     res.render('register', { verbose: console.log, foundDupe: null });
+    } catch (err) {
+        next(err);
+    };
 });
 
+// Register POST route
 app.post('/register', async (req, res, next) => {
     try {
+        // stores the trimmed username, password, and repeated passwords from the register form
         const username = (req.body.userSignup || '').trim();
         const password = req.body.passwordSignup || '';
         const repPassword = req.body.repasswordSignup || '';
 
+        // Passwor/username error handling and validation
         let problem = null;
         if (!username) problem = 'Username is required.';
         else if (username.length < 3 || username.length > 30) problem = 'Username must be 3–30 characters.';
@@ -75,12 +94,14 @@ app.post('/register', async (req, res, next) => {
         else if (password.length < 12) problem = 'Password must be at least 12 characters.';
         else if (password !== repPassword) problem = 'Passwords do not match.';
 
+        // If there is a problem at all, the renderError function will run
         if (problem) return renderError(res, 400, problem, '/register', 'Back to register');
 
+        // IF username already exists, return an error
         const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
         if (existing) return renderError(res, 409, 'That username is already taken.', '/register', 'Back to register');
 
-
+        // This hashes the password and inserts the new user into the database
         const passwordHash = await bcrypt.hash(password, 12);
         db.prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)')
             .run(username, passwordHash);
@@ -91,29 +112,44 @@ app.post('/register', async (req, res, next) => {
     }
 })
 
-app.get('/login', (req, res) => {
+// Login Page route
+app.get('/login', (req, res, next) => {
+    try{
     res.render('login', { errMessage: null });
+    } catch {
+        next(err)
+    }
 })
 
+// Login POST route
 app.post('/login', async (req, res, next) => {
+    // Invalid user error created
     const invalidError = 'Invalid username or password.';
 
     try {
+        // stores trimmed user and password
         const username = (req.body.usernameLogin || '').trim();
         const password = req.body.passwordLogin || '';
 
+        // If there's no username or password, an error is rendered
         if (!username || !password) {
             return res.status(401).render('login', { errMessage: invalidError });
         }
 
+        // The query to pull a user is defined
         const findByUser = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
 
+        /*/ Whether or not the password matches is established. If a thing hans't been found for comparison, 
+        it compares the hash of the inputted password with the stored hash of the user with the same entered user
+        /*/
         const passwordMatches = findByUser
             ? await bcrypt.compare(password, findByUser.password_hash)
             : false;
+        // If the password doesnt match, an error is rendered on the page 
         if (!passwordMatches) {
             return res.status(401).render('login', { errMessage: invalidError });
         };
+        // Generates a new session ID with the logged in user's ID and username
         req.session.regenerate((err) => {
             if (err) return next(err);
 
@@ -130,6 +166,7 @@ app.post('/login', async (req, res, next) => {
     };
 });
 
+// Logout post request, verifies if the user is authenticated before destroying the session
 app.post('/logout', isAuthenticated, (req, res, next) => {
     req.session.destroy((err) => {
         if (err) return next(err);
@@ -138,9 +175,10 @@ app.post('/logout', isAuthenticated, (req, res, next) => {
     });
 });
 
-
+//Chat Route
 app.get('/chat', isAuthenticated, (req, res, next) => {
     try {
+        // Retrieves the user from the database using the session userId and uses it to display username
         const user = db.prepare('SELECT id, username, created_at FROM users WHERE id = ?')
             .get(req.session.userId);
         if (!user) return renderError(res, 404, 'User not found.');
@@ -151,6 +189,7 @@ app.get('/chat', isAuthenticated, (req, res, next) => {
     };
 });
 
+// Error handling
 app.use((req, res) => {
     renderError(res, 404, 'Page not found.');
 });
@@ -161,6 +200,7 @@ app.use((err, req, res, next) => {
     renderError(res, 500, 'Something went wrong. Please try again.');
 });
 
+// socket.io middleware, passes the session to the socket
 io.use((socket, next) => {
     const session = socket.request.session;
     if (!session || !session.userId) {
@@ -171,8 +211,10 @@ io.use((socket, next) => {
     next();
 });
 
+// defines room and room users
 const rooms = ['General', 'Games', 'Help'];
 
+// 
 const roomUsers = new Map(rooms.map(room => [room, new Map()]));
 
 function updateRoomUsers(room) {
