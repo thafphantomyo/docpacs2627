@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Chutes and Ladders!!</title>
+</head>
+<body>
+    <h1>Le Chutes and Ladders Nya !1!!1!1</h1>
+    <div id="join">
+        <input type="text" id="nameInput" placeholder="Your Name!" maxlength="16">
+        <button id="joinButton">Join Game</button>
+    </div>
+    <p id="status"></p>
+    <p id="info"></p>
+    <p id="error"></p>
+
+    <canvas id="gameBoard" name="gameboard" width="600" height="600">
+    </canvas>
+
+    <div>
+        <button id="rollButton">Roll Dice!</button>
+        <button id="resetButton">Play Again!</button>
+    </div>
+    <script src="client.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</body>
+</html>
