@@ -57,12 +57,15 @@ io.on('connection', (socket) => {
             if (game.players.some((p) => { p.id === socket.id; })) return reject(socket, `You've already joined!`);
             // Checks if the game phase is set to waiting or there are 2 players in the lobby. If so, the user is told the lobby is full.
             if (game.phase !== 'waiting' || game.players.length >= 2) return reject(socket, `This game is full!`);
-
             // Stores the trimmed name of the user if the name is a string and isn't empty. If theres no name, 
             const cleanName = (typeof name === 'string' ? name.trim().slice(0, 16) : '') || 'Player';
+            // Stores player details. Player id is the socket id
             const player = { id: socket.id, name: cleanName, number: game.players.length + 1, position: 0 };
+            //player details are pushed to the player array
             game.players.push(player);
+            //confirms that a player has been assigned by pushing to the socket
             socket.emit('playerAssigned', { number: player.number });
+            //Checks if there are 2 players ingame. If true, the game us set to playing and the turn index is started.
             if (game.players.length === 2) {
                 game.phase = 'playing'
                 game.turnIndex = 0
@@ -75,11 +78,14 @@ io.on('connection', (socket) => {
         };
     });
 
+    //defines how to roll the dice
     socket.on('rollDice', () => {
         try {
+            // checks if 
             if (game.phase !== 'playing') return reject(socket, `The game hasn't started yet!`);
             const me = game.players.find(p => p.id === socket.id);
             if (!me) return reject(socket, `You aren't a player!`)
+
         } catch(err) {
             console.log(err)
         }
