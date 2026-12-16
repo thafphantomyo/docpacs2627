@@ -1,32 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <title>Chutes and Ladders</title>
     <link rel="stylesheet" href="style.css">
-    <title>Chutes and Ladders!!</title>
 </head>
 
 <body>
-    <h1>Le Chutes and Ladders Nya !1!!1!1</h1>
+    <h1>Chutes and Ladders</h1>
+    <h2>Input a name and click enter to enter the queue Nya!</h2>
     <div id="join">
-        <input type="text" id="nameInput" placeholder="Your Name!" maxlength="16">
+        <input id="nameInput" placeholder="Your name" maxlength="16">
         <button id="joinButton">Join Game</button>
     </div>
-    <p id="status"></p>
+    <p id="you"></p>
+    <p id="status">Connecting...</p>
     <p id="info"></p>
+    <p id="notice"></p>
     <p id="error"></p>
-
-    <canvas id="gameBoard" name="gameboard" width="600" height="600">
-    </canvas>
-
+    <canvas id="board" width="600" height="600"></canvas>
     <div>
-        <button id="rollButton">Roll Dice!</button>
-        <button id="resetButton">Play Again!</button>
+        <h4>Click Roll Dice to roll the dice!</h4>
+        <button id="rollButton" disabled>Roll Dice</button>
+        <button id="resetButton" hidden>Play Again</button>
     </div>
-    <script src="client.js"></script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,289 @@
+/* ==========================================================
+   Chutes and Ladders - Windows 98 theme
+   Works with the existing HTML ids. No markup changes needed.
+   ========================================================== */
+
+:root {
+  --face: #c0c0c0;
+  --white: #ffffff;
+  --light: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000000;
+  --title-a: #000080;
+  --title-b: #1084d0;
+  --desktop: #008080;
+  --font: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+/* Never let a display rule beat the hidden attribute */
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+
+/* ---------- Desktop ---------- */
+html {
+  background-color: var(--desktop);
+  /* faint pixel dither, like an old wallpaper */
+  background-image:
+    linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%),
+    linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+  min-height: 100%;
+  padding-bottom: 40px; /* room for the taskbar */
+}
+
+/* ---------- The window ---------- */
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--dark);
+  background: var(--face);
+  max-width: 640px;
+  margin: 28px auto;
+  padding: 3px;
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow:
+    inset 1px 1px var(--white),
+    inset -1px -1px var(--shadow),
+    4px 4px 0 rgba(0, 0, 0, .45);
+  text-align: left;
+}
+
+/* Everything inside the window gets side breathing room */
+body > *:not(h1):not(script) {
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+/* ---------- Title bar (the h1) ---------- */
+h1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px 0;
+  padding: 3px 4px 3px 6px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: .2px;
+  color: var(--white);
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  user-select: none;
+}
+
+h1::before {
+  content: "🎲";
+  margin-right: 6px;
+  font-size: 12px;
+}
+
+/* push the title text left, controls right */
+h1::after {
+  content: "_ □ ✕";
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 6px;
+  color: var(--dark);
+  background: var(--face);
+  border: 1px solid;
+  border-color: var(--white) var(--dark) var(--dark) var(--white);
+  box-shadow: inset -1px -1px var(--shadow);
+  white-space: nowrap;
+}
+
+/* ---------- Join box (group box look) ---------- */
+#join {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--shadow);
+  box-shadow: 1px 1px 0 var(--white), inset 1px 1px 0 var(--white), inset -1px -1px 0 var(--shadow);
+}
+
+#join::before {
+  content: "Player name:";
+  white-space: nowrap;
+}
+
+/* ---------- Text input (sunken) ---------- */
+input[type="text"],
+input:not([type]),
+#nameInput {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font);
+  font-size: 13px;
+  padding: 3px 4px;
+  color: var(--dark);
+  background: var(--white);
+  border: 2px solid;
+  border-color: var(--shadow) var(--white) var(--white) var(--shadow);
+  box-shadow: inset 1px 1px var(--dark), inset -1px -1px var(--light);
+  outline: none;
+}
+
+#nameInput:focus {
+  background: #ffffe1;
+}
+
+/* ---------- Buttons ---------- */
+button {
+  font-family: var(--font);
+  font-size: 13px;
+  min-width: 90px;
+  padding: 5px 14px;
+  color: var(--dark);
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--white) var(--dark) var(--dark) var(--white);
+  box-shadow: inset -1px -1px var(--shadow), inset 1px 1px var(--light);
+  cursor: pointer;
+}
+
+button:active:not(:disabled) {
+  border-color: var(--dark) var(--white) var(--white) var(--dark);
+  box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light);
+  padding: 6px 13px 4px 15px; /* nudge the label like a real press */
+}
+
+button:focus-visible {
+  outline: 1px dotted var(--dark);
+  outline-offset: -5px;
+}
+
+/* embossed grey text on disabled buttons */
+button:disabled {
+  color: var(--shadow);
+  text-shadow: 1px 1px 0 var(--white);
+  cursor: default;
+}
+
+#rollButton {
+  font-weight: bold;
+  min-width: 130px;
+}
+
+/* the little button row under the board */
+body > div:last-of-type {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+  margin-bottom: 8px;
+}
+
+/* ---------- Status messages ---------- */
+/* shared sunken panel look, like a status bar */
+#you,
+#status,
+#info,
+#notice,
+#error {
+  margin-top: 0;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border: 1px solid;
+  border-color: var(--shadow) var(--white) var(--white) var(--shadow);
+  background: var(--face);
+}
+
+/* hide empty panels so the window stays tidy */
+#you:empty,
+#info:empty,
+#notice:empty,
+#error:empty {
+  display: none;
+}
+
+#you {
+  font-weight: bold;
+}
+
+#status {
+  font-weight: bold;
+  background: var(--white);
+  box-shadow: inset 1px 1px var(--shadow);
+}
+
+#info {
+  font-style: italic;
+}
+
+#notice {
+  background: #ffffe1; /* classic tooltip yellow */
+}
+
+#error {
+  color: #a00000;
+  font-weight: bold;
+}
+
+#error::before {
+  content: "⚠ ";
+}
+
+/* ---------- Game board ---------- */
+#board {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: 10px auto;
+  background: var(--white);
+  border: 2px solid;
+  border-color: var(--shadow) var(--white) var(--white) var(--shadow);
+  box-shadow: inset 1px 1px var(--dark), 0 0 0 1px var(--shadow);
+  image-rendering: pixelated;
+}
+
+/* ---------- Taskbar ---------- */
+body::after {
+  content: "⊞ Start";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  padding: 7px 10px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: left;
+  color: var(--dark);
+  background: var(--face);
+  border-top: 2px solid var(--white);
+  box-shadow: inset 0 1px var(--light);
+  z-index: 10;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 680px) {
+  body {
+    margin: 8px;
+  }
+  #join {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Extra: Win98-style scrollbar if the page ever scrolls ---------- */
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track {
+  background-color: var(--face);
+  background-image:
+    linear-gradient(45deg, var(--white) 25%, transparent 25%, transparent 75%, var(--white) 75%),
+    linear-gradient(45deg, var(--white) 25%, transparent 25%, transparent 75%, var(--white) 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--white) var(--dark) var(--dark) var(--white);
+  box-shadow: inset -1px -1px var(--shadow);
+}
