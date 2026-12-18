@@ -100,7 +100,7 @@ io.on('connection', (socket) => {
             // Defines the variable used if a chute/ladder is landed on
             let jumpedTo = null;
 
-            // if the user ends up on a spot greater than 100, the end point is set back to 100
+            // if the user ends up on a spot greater than 100, the one who rolled stays in place
             if (to > 100) {
                 to = from
             // if "to" is a key in the jumps array, then the value associated with the key is set to "jumpedTo"
